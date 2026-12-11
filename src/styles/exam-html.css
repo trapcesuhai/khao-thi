@@ -1,0 +1,59 @@
+.exam-html {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.exam-html img,
+.exam-html video,
+.exam-html iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+.exam-html table {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  overflow-x: auto;
+  border: none;
+}
+
+.exam-html td,
+.exam-html th {
+  border: none;
+}
+
+.exam-html ruby {
+  display: inline-block;
+  position: relative;
+  vertical-align: baseline;
+  line-height: 1;
+  text-align: center;
+  padding-top: 0.75em;
+  white-space: nowrap;
+}
+
+.exam-html rt {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.55em;
+  line-height: 1;
+  color: #64748b;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.exam-html p {
+  margin: 0;
+  line-height: 1.85;
+}
+
+.opt-html-content p {
+  display: inline;
+  margin: 0;
+}
