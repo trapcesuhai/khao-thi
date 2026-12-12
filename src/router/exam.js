@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import ExamHome from '../page/jp-exam/ExamHome.vue';
 
 const router = createRouter({
-  history: createWebHistory('/kaizen/kaizen-vue'),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'ExamHome', component: ExamHome },
     {

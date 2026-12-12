@@ -1,0 +1,7 @@
+node_modules
+dist
+.git
+.env
+.env.local
+*.md
+k8s-deployment.yaml

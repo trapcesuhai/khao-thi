@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prepare-netlify-dist.mjs",
+    "build": "vite build",
+    "build:image": "bash build.sh",
+    "deploy:netlify": "npm run build && npx netlify deploy --prod --dir=dist --site=a6de7fa6-fda1-46a5-9641-481a4ecda1cb",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue';
 
 export default defineConfig({
   plugins: [vue()],
-  base: '/kaizen/kaizen-vue/',
+  base: '/',
   server: {
     host: 'localhost',
     port: 5174,
