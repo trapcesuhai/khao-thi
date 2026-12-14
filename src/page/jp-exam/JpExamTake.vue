@@ -344,7 +344,8 @@
                 </div>
               </div>
               <div v-if="hasPrompt(current.prompt_html)" class="html exam-html mondai-passage" v-html="examHtml(current.prompt_html)" />
-              <img v-if="current.prompt_image_url" class="q-image" :src="current.prompt_image_url" alt="" title="Bấm để xem ảnh" />
+              <span v-if="current.prompt_image_url" class="q-zoom-note">Bấm vào hình để xem</span>
+              <img v-if="current.prompt_image_url" class="q-image" :src="current.prompt_image_url" alt="" title="Bấm vào hình để xem" />
               <div v-if="promptAudioSrc" :key="'prompt-' + mondaiKey(current)" class="player">
                 <audio
                   ref="audioRef"
@@ -405,7 +406,8 @@
                     </button>
                   </div>
                   <div class="html exam-html mondai-ask-text" v-html="examHtml(item.content)" />
-                  <img v-if="item.image_url" class="q-image" :src="item.image_url" alt="" title="Bấm để xem ảnh" />
+                  <span v-if="item.image_url" class="q-zoom-note">Bấm vào hình để xem</span>
+                  <img v-if="item.image_url" class="q-image" :src="item.image_url" alt="" title="Bấm vào hình để xem" />
                   <section class="answer-box">
                     <h3>Câu trả lời</h3>
                     <el-input
@@ -439,7 +441,8 @@
                         <div class="answer-copy">
                           <b>{{ letter(optionIndex) }}.</b>
                           <div class="exam-html" v-html="examHtml(option.content)" />
-                          <img v-if="option.image_url" class="q-option-image" :src="option.image_url" alt="" title="Bấm để xem ảnh" />
+                          <span v-if="option.image_url" class="q-zoom-note">Bấm vào hình để xem</span>
+                          <img v-if="option.image_url" class="q-option-image" :src="option.image_url" alt="" title="Bấm vào hình để xem" />
                         </div>
                       </label>
                     </div>
@@ -459,7 +462,8 @@
                 <span class="q-no">{{ sectionQuestionIndex }}.</span>
                 <div class="html exam-html" v-html="examHtml(current.content)" />
               </div>
-              <img v-if="current.image_url" class="q-image" :src="current.image_url" alt="" title="Bấm để xem ảnh" />
+              <span v-if="current.image_url" class="q-zoom-note">Bấm vào hình để xem</span>
+              <img v-if="current.image_url" class="q-image" :src="current.image_url" alt="" title="Bấm vào hình để xem" />
               <div v-if="current.audio_url" :key="current.id" class="player">
                 <audio
                   ref="audioRef"
@@ -526,7 +530,8 @@
                 <div class="answer-copy">
                   <b>{{ letter(index) }}.</b>
                   <div class="exam-html" v-html="examHtml(option.content)" />
-                  <img v-if="option.image_url" class="q-option-image" :src="option.image_url" alt="" title="Bấm để xem ảnh" />
+                  <span v-if="option.image_url" class="q-zoom-note">Bấm vào hình để xem</span>
+                  <img v-if="option.image_url" class="q-option-image" :src="option.image_url" alt="" title="Bấm vào hình để xem" />
                 </div>
               </label>
             </div>
@@ -1069,9 +1074,32 @@ const onPreviewImage = (event) => {
   viewerUrls.value = urls.length ? urls : [src];
   viewerIndex.value = Math.max(0, viewerUrls.value.indexOf(src));
 };
+const imageSrc = (img) => {
+  const src = String(img.getAttribute('src') || '').trim();
+  if (!src || src === window.location.href) return '';
+  return src;
+};
+const dropZoomNote = (img) => {
+  const note = img.previousElementSibling;
+  if (note?.classList?.contains('q-zoom-note')) note.remove();
+};
 const markExamImages = () => {
-  examMainRef.value?.querySelectorAll('img').forEach((img) => {
+  const root = examMainRef.value;
+  if (!root) return;
+  root.querySelectorAll('.q-zoom-note').forEach((note) => {
+    const next = note.nextElementSibling;
+    if (!next || next.tagName !== 'IMG' || !imageSrc(next)) note.remove();
+  });
+  root.querySelectorAll('img').forEach((img) => {
+    if (!imageSrc(img)) {
+      dropZoomNote(img);
+      return;
+    }
     img.title = 'Bấm vào hình để xem';
+    if (!img.dataset.zoomBound) {
+      img.dataset.zoomBound = '1';
+      img.addEventListener('error', () => dropZoomNote(img));
+    }
     if (img.previousElementSibling?.classList?.contains('q-zoom-note')) return;
     const note = document.createElement('span');
     note.className = 'q-zoom-note';
@@ -2286,7 +2314,8 @@ onBeforeUnmount(() => {
 .mondai-answers .answer-copy em { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 2px; border-radius: 50%; background: #f1f5f9; color: #334155; font-size: 12px; font-style: normal; font-weight: 800; }
 .mondai-answers .answer-cell.on .answer-copy em { background: #2563eb; color: #fff; }
 .bookmark.inline { position: static; margin-left: auto; }
-.q-zoom-note { display: block; margin: 8px 0 2px; color: #64748b; font-size: 12px !important; font-weight: 600 !important; line-height: 1.3; }
+.q-zoom-note { display: flex; align-items: center; width: fit-content; max-width: 100%; margin: 8px 0 4px; padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 12px !important; font-weight: 600 !important; line-height: 1.35; letter-spacing: 0.01em; cursor: zoom-in; }
+.answer-copy > .q-zoom-note { flex: 1 0 100%; }
 .q-image, .q-option-image, .html :deep(img) { cursor: zoom-in; }
 .q-image { display: block; width: auto; max-width: min(520px, 100%); max-height: 280px; margin: 6px 0 0; object-fit: contain; }
 .html :deep(img) { display: block; width: auto; max-width: min(520px, 100%); max-height: 280px; height: auto; margin: 6px 0 0; object-fit: contain; }
@@ -2405,31 +2434,39 @@ onBeforeUnmount(() => {
   .intro, .empty { margin: 16px; }
 }
 @media (max-width: 640px) {
-  .exam-top { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 0; padding: max(8px, env(safe-area-inset-top)) 10px 8px; }
-  .exam-top-meta { width: 100%; font-size: 13px; gap: 8px; }
-  .exam-top-meta span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .exam-clock svg { width: 22px; height: 22px; }
-  .exam-clock strong { font-size: 18px; }
-  .btn-end-practice, .btn-finish { min-width: 0; height: 34px; padding: 0 12px; font-size: 13px; }
-  .exam-banner { font-size: 13px; }
-  .exam-banner span { max-width: 100%; }
+  .exam-top { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; min-height: 0; padding: max(4px, env(safe-area-inset-top)) 10px 4px; }
+  .exam-top-meta, .exam-banner { display: none; }
+  .exam-top-actions { flex: 1; width: auto; justify-content: space-between; }
+  .exam-clock small { display: none; }
+  .exam-clock svg { width: 18px; height: 18px; }
+  .exam-clock strong { font-size: 16px; }
+  .btn-end-practice, .btn-finish { min-width: 0; height: 32px; padding: 0 12px; font-size: 13px; }
   .exam-sections { scrollbar-width: none; }
   .exam-sections::-webkit-scrollbar { display: none; }
-  .exam-tab { font-size: 13px; padding: 8px 12px 4px; }
-  .exam-side { display: block; max-height: 240px; margin: 8px 8px 0; padding: 8px; overflow: auto; }
-  .exam-side h2 { margin: 0 0 8px; max-width: none; font-size: 12px; line-height: 1.25; }
-  .q-nav { display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .exam-tab { font-size: 12px; padding: 6px 10px 3px; }
+  .exam-body { min-width: 0; }
+  .exam-side { display: block; width: auto; max-width: 100%; min-width: 0; max-height: none; margin: 2px 8px 0; padding: 2px 4px 4px; overflow: hidden; }
+  .exam-side h2 { display: none; }
+  .q-sections { min-width: 0; }
+  .q-section:not(.on) { display: none; }
+  .q-section.on { min-width: 0; padding: 0; border: 0; background: transparent; }
+  .q-section.on h3 { display: none; }
+  .q-nav { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
   .q-nav::-webkit-scrollbar { display: none; }
-  .q-cluster { flex: none; }
-  .q-num { flex: 0 0 36px; width: 36px; height: 36px; }
+  .q-cluster { flex: 0 0 auto; flex-direction: row; align-items: center; gap: 4px; height: 36px; margin: 0; padding: 0 4px 0 8px; box-sizing: border-box; }
+  .q-cluster-label { flex: none; font-size: 10px; line-height: 1; letter-spacing: 0.02em; white-space: nowrap; }
+  .q-cluster-nums { display: flex; flex-wrap: nowrap; gap: 4px; }
+  .q-num { flex: 0 0 32px; width: 32px; height: 32px; }
+  .q-num.is-cluster { flex: 0 0 32px; width: 32px; height: 32px; }
   .mondai-answers .answer-grid { grid-template-columns: 1fr; }
-  .exam-main { padding: 8px 10px 8px; scrollbar-width: none; }
+  .exam-main { display: flex; flex-direction: column; overflow: hidden; padding: 0; scrollbar-width: none; }
   .exam-main::-webkit-scrollbar { display: none; }
-  .q-panel { padding: 4px 28px 4px 0; }
-  .exam-main.is-mondai .q-panel { padding-right: 0; }
+  .q-panel { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 28px 12px 10px; scrollbar-width: none; }
+  .q-panel::-webkit-scrollbar { display: none; }
+  .exam-main.is-mondai .q-panel { display: flex; flex-direction: column; overflow: hidden; padding-right: 8px; }
   .q-stem, .mondai-passage, .mondai-ask-text { font-size: 17px; }
   .answer-box, .answer-copy { font-size: 16px; }
-  .q-image, .html :deep(img) { max-height: 220px; }
+  .q-image, .html :deep(img) { max-width: 100%; max-height: min(42dvh, 320px); }
   .objective-hint { max-width: 100%; }
   .objective-hint-body { padding: 0 10px 12px; }
   .objective-hint :deep(img) { width: auto !important; max-width: 100% !important; height: auto !important; max-height: 160px !important; }
@@ -2437,8 +2474,8 @@ onBeforeUnmount(() => {
   .answer-copy :deep(img) { max-width: min(130px, 100%); max-height: 80px; }
   .answer-box { padding: 10px 10px 2px; }
   .answer-cell { min-height: 48px; }
-  .exam-nav { justify-content: center; gap: 8px; }
-  .btn-back, .btn-next { justify-content: center; height: 42px; }
+  .exam-nav { position: static; flex: none; justify-content: stretch; gap: 8px; margin: 0; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e5e7eb; background: #fff; }
+  .btn-back, .btn-next { flex: 1; justify-content: center; height: 42px; }
   .proctor-preview { width: 76px; top: auto; left: 8px; right: auto; bottom: calc(8px + env(safe-area-inset-bottom)); }
   .proctor-preview.is-collapsed { width: auto; }
   .exam-lock, .shot-shield { padding: 16px; }
