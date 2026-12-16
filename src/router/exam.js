@@ -6,6 +6,12 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'ExamHome', component: ExamHome },
     {
+      path: '/mo-ca',
+      name: 'OpenExamLink',
+      component: () => import('../page/jp-exam/OpenExamLink.vue'),
+    },
+    { path: '/mo-ca/:id', redirect: '/mo-ca' },
+    {
       path: '/jp-exam-join/:code',
       name: 'JpExamJoin',
       component: () => import('../page/jp-exam/JpExamJoin.vue'),

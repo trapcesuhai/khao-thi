@@ -4,16 +4,18 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "vite --mode development",
+    "dev:pro": "vite --mode production",
+    "build": "vite build --mode production",
     "build:image": "bash build.sh",
-    "deploy:netlify": "npm run build && npx netlify deploy --prod --dir=dist --site=a6de7fa6-fda1-46a5-9641-481a4ecda1cb",
+    "deploy:netlify": "vite build --mode production && npx netlify deploy --prod --dir=dist --site=a6de7fa6-fda1-46a5-9641-481a4ecda1cb",
     "preview": "vite preview"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.0.1",
     "axios": "^1.7.7",
     "element-plus": "^2.8.7",
+    "qrcode": "^1.5.4",
     "vue": "^3.5.12",
     "vue-router": "^4.4.5"
   },
